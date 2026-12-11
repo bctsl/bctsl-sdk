@@ -298,6 +298,30 @@ describe("TokenGatingBondingCurveTokenSale.ts", () => {
     expect(metaInfo.token.name).toBe("TS18");
   });
 
+  it("reuses the token contract and reads meta_info once", async () => {
+    const sale = await initAffiliationTokenGatingTokenSale(
+      aeSdk,
+      tokenSale.address,
+    );
+    const token = await sale.tokenContractInstance();
+    const metaInfoCalls = vi.spyOn(token, "meta_info");
+
+    await sale.metaInfo();
+    await sale.price(1);
+    await sale.sellReturn(1);
+    await sale.metaInfo();
+
+    expect(await sale.tokenContractInstance()).toBe(token);
+    expect(metaInfoCalls).toHaveBeenCalledTimes(1);
+  });
+
+  it("reuses the token contract of the DAO", async () => {
+    const dao = await tokenSale.checkAndGetDAO();
+    expect(await dao.tokenContractInstance()).toBe(
+      await dao.tokenContractInstance(),
+    );
+  });
+
   it("saleType", async () => {
     const saleType = await tokenSale.saleType();
     expect(saleType).toBe(SaleType.AFFILIATION_BONDING_CURVE);

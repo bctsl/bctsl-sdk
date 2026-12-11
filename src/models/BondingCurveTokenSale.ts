@@ -53,11 +53,7 @@ export class BondingCurveTokenSale extends TokenSale {
     priceAetto: bigint;
   }> {
     if (!this.decimals) {
-      const tokenMetaInfo = await this.tokenContractInstance()
-        .then((tokenContract) => tokenContract.meta_info())
-        .then((res) => res.decodedResult);
-
-      this.decimals = tokenMetaInfo.decimals;
+      this.decimals = (await this.tokenMetaInfo()).decimals;
     }
 
     const countTokenDecimals = toTokenDecimals(
@@ -94,11 +90,7 @@ export class BondingCurveTokenSale extends TokenSale {
     denomination?: Denomination,
   ): Promise<string> {
     if (!this.decimals) {
-      const tokenMetaInfo = await this.tokenContractInstance()
-        .then((tokenContract) => tokenContract.meta_info())
-        .then((res) => res.decodedResult);
-
-      this.decimals = tokenMetaInfo.decimals;
+      this.decimals = (await this.tokenMetaInfo()).decimals;
     }
 
     const countTokenDecimals = toTokenDecimals(

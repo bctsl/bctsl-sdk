@@ -23,6 +23,11 @@ export class TokenSale {
   address: Encoded.ContractAddress;
 
   private tokenInstance?: ContractWithMethods<ContractMethodsBase>;
+  private tokenMetaInfoCache?: {
+    name: string;
+    symbol: string;
+    decimals: bigint;
+  };
   protected tokenContractAddress?: Encoded.ContractAddress;
   protected decimals?: bigint;
 
@@ -61,18 +66,33 @@ export class TokenSale {
         .then((res) => res.decodedResult);
     }
 
-    return tokenContractInstance(this.aeSdk, this.tokenContractAddress);
+    this.tokenInstance = await tokenContractInstance(
+      this.aeSdk,
+      this.tokenContractAddress,
+    );
+    return this.tokenInstance;
+  }
+
+  // The token sets name, symbol and decimals once in init and has no setter.
+  protected async tokenMetaInfo(): Promise<{
+    name: string;
+    symbol: string;
+    decimals: bigint;
+  }> {
+    if (this.tokenMetaInfoCache) return this.tokenMetaInfoCache;
+    this.tokenMetaInfoCache = await this.tokenContractInstance()
+      .then((tokenContract) => tokenContract.meta_info())
+      .then((res) => res.decodedResult);
+    return this.tokenMetaInfoCache;
   }
 
   protected async stateAndMetaInfo() {
     const state = await this.contract
       .get_state()
       .then((res) => res.decodedResult);
-    this.tokenContractAddress = state.tokenContract;
+    this.tokenContractAddress = state.token_contract;
 
-    const tokenMetaInfo = await this.tokenContractInstance()
-      .then((tokenContract) => tokenContract.meta_info())
-      .then((res) => res.decodedResult);
+    const tokenMetaInfo = await this.tokenMetaInfo();
     this.decimals = tokenMetaInfo.decimals;
 
     return { state, tokenMetaInfo };
@@ -86,11 +106,7 @@ export class TokenSale {
     priceAetto: bigint;
   }> {
     if (!this.decimals) {
-      const tokenMetaInfo = await this.tokenContractInstance()
-        .then((tokenContract) => tokenContract.meta_info())
-        .then((res) => res.decodedResult);
-
-      this.decimals = tokenMetaInfo.decimals;
+      this.decimals = (await this.tokenMetaInfo()).decimals;
     }
 
     const countTokenDecimals = toTokenDecimals(

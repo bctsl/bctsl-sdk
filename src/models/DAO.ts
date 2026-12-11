@@ -66,6 +66,10 @@ export class DAO {
         .then((res) => res.decodedResult);
     }
 
-    return tokenContractInstance(this.aeSdk, this.tokenContractAddress);
+    this.tokenInstance = await tokenContractInstance(
+      this.aeSdk,
+      this.tokenContractAddress,
+    );
+    return this.tokenInstance;
   }
 }
