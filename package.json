@@ -25,8 +25,8 @@
   "license": "ISC",
   "dependencies": {
     "@aeternity/aepp-sdk": "^15.1.0",
-    "aeternity-fungible-token": "git+ssh://git@github.com/aeternity/aeternity-fungible-token#v2.2.0",
-    "bctsl-contracts": "git+https://github.com/bctsl/bctsl-contracts.git#v1.0.0",
+    "aeternity-fungible-token": "git+ssh://git@github.com/aeternity/aeternity-fungible-token#v2.2.1",
+    "bctsl-contracts": "git+https://github.com/bctsl/bctsl-contracts.git#v1.0.1",
     "bignumber.js": "^9.1.2"
   },
   "devDependencies": {
@@ -41,9 +41,6 @@
     "prettier": "^3.3.3",
     "typescript": "^5.5.4",
     "vitest": "^2.1.9"
-  },
-  "overrides": {
-    "@aeternity/aepp-sdk": "$@aeternity/aepp-sdk"
   },
   "engines": {
     "npm": ">=8.0.0",
